@@ -62,13 +62,17 @@ def _owns_or_staff(request, post):
 @login_required
 def post_update(request, pk):
     post = get_object_or_404(Post, pk=pk)
-    if not _owns_or_staff(request, post):
+    # if not _owns_or_staff(request, post):
+    if post.author_id != request.user.id and not request.user.is_staff:
         return HttpResponseForbidden('You do not own this post.')
     
     if request.method == 'POST':
         form = PostForm(request.POST, instance=post)
         if form.is_valid():
-            form.save()
+            # form.save()
+            obj = form.save(commit=False)
+            obj.author = request.user
+            obj.save()
             messages.success(request, 'Post updated')
             return redirect('post_view', pk=post.pk)
         messages.error(request, 'Please correct the errors below.')
